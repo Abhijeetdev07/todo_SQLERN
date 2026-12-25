@@ -1,10 +1,11 @@
+
 const express = require("express");
 const cors = require("cors");
 const db = require("./db");
 
 const app = express();
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
@@ -16,22 +17,25 @@ app.get("/", (req, res) => {
 });
 
 // Get all tasks
-app.get("/api/tasks", (req, res) => {
-    const sql = "SELECT * FROM tasks ORDER BY id DESC";
+app.get("/api/tasks", async (req, res) => {
+    try {
+        const result = await db.query(
+            "SELECT * FROM tasks ORDER BY id DESC"
+        );
 
-    db.query(sql, (err, results) => {
-        if (err) {
-            return res.status(500).json({
-                message: "Error fetching tasks"
-            });
-        }
+        res.json(result.rows);
 
-        res.json(results);
-    });
+    } catch (err) {
+        console.log(err.message);
+
+        res.status(500).json({
+            message: "Error fetching tasks"
+        });
+    }
 });
 
 // Add new task
-app.post("/api/tasks", (req, res) => {
+app.post("/api/tasks", async (req, res) => {
     const { title } = req.body;
 
     if (!title || !title.trim()) {
@@ -40,42 +44,44 @@ app.post("/api/tasks", (req, res) => {
         });
     }
 
-    const sql = "INSERT INTO tasks (title) VALUES (?)";
+    if (title.trim().length > 38) {
+        return res.status(400).json({
+            message: "Task title cannot exceed 38 characters"
+        });
+    }
 
-    db.query(sql, [title.trim()], (err, result) => {
-        if (err) {
-            return res.status(500).json({
-                message: "Error adding task"
-            });
-        }
+    try {
+        const result = await db.query(
+            "INSERT INTO tasks (title) VALUES ($1) RETURNING *",
+            [title.trim()]
+        );
 
         res.status(201).json({
             message: "Task added successfully",
-            id: result.insertId,
-            title: title.trim(),
-            completed: 0
+            ...result.rows[0]
         });
-    });
+
+    } catch (err) {
+        console.log(err.message);
+
+        res.status(500).json({
+            message: "Error adding task"
+        });
+    }
 });
 
-
-
-
 // Update task status
-app.patch("/api/tasks/:id", (req, res) => {
+app.patch("/api/tasks/:id", async (req, res) => {
     const { id } = req.params;
     const { completed } = req.body;
 
-    const sql = "UPDATE tasks SET completed = ? WHERE id = ?";
+    try {
+        const result = await db.query(
+            "UPDATE tasks SET completed = $1 WHERE id = $2 RETURNING *",
+            [completed, id]
+        );
 
-    db.query(sql, [completed, id], (err, result) => {
-        if (err) {
-            return res.status(500).json({
-                message: "Error updating task"
-            });
-        }
-
-        if (result.affectedRows === 0) {
+        if (result.rowCount === 0) {
             return res.status(404).json({
                 message: "Task not found"
             });
@@ -83,28 +89,29 @@ app.patch("/api/tasks/:id", (req, res) => {
 
         res.json({
             message: "Task status updated successfully",
-            id: Number(id),
-            completed
+            ...result.rows[0]
         });
-    });
+
+    } catch (err) {
+        console.log(err.message);
+
+        res.status(500).json({
+            message: "Error updating task"
+        });
+    }
 });
 
-
-
 // Delete task
-app.delete("/api/tasks/:id", (req, res) => {
+app.delete("/api/tasks/:id", async (req, res) => {
     const { id } = req.params;
 
-    const sql = "DELETE FROM tasks WHERE id = ?";
+    try {
+        const result = await db.query(
+            "DELETE FROM tasks WHERE id = $1 RETURNING id",
+            [id]
+        );
 
-    db.query(sql, [id], (err, result) => {
-        if (err) {
-            return res.status(500).json({
-                message: "Error deleting task"
-            });
-        }
-
-        if (result.affectedRows === 0) {
+        if (result.rowCount === 0) {
             return res.status(404).json({
                 message: "Task not found"
             });
@@ -113,13 +120,17 @@ app.delete("/api/tasks/:id", (req, res) => {
         res.json({
             message: "Task deleted successfully"
         });
-    });
+
+    } catch (err) {
+        console.log(err.message);
+
+        res.status(500).json({
+            message: "Error deleting task"
+        });
+    }
 });
-
-
-
 
 // Start server
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Server running on port ${PORT}`);
 });
