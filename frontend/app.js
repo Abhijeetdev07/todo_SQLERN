@@ -10,6 +10,10 @@ async function getTasks() {
     try {
         const response = await fetch(API_URL);
 
+        if (!response.ok) {
+            throw new Error("Failed to fetch tasks");
+        }
+
         const tasks = await response.json();
 
         displayTasks(tasks);
@@ -21,8 +25,6 @@ async function getTasks() {
 
 
 // Display tasks
-
-
 function displayTasks(tasks) {
     taskList.innerHTML = "";
 
@@ -33,7 +35,8 @@ function displayTasks(tasks) {
         const span = document.createElement("span");
         span.textContent = task.title;
 
-        if (task.completed === 1) {
+        // PostgreSQL returns true / false
+        if (task.completed === true) {
             span.style.textDecoration = "line-through";
             span.style.color = "gray";
         }
@@ -46,7 +49,10 @@ function displayTasks(tasks) {
         // Delete button
         const deleteBtn = document.createElement("button");
         deleteBtn.textContent = "Delete";
-        deleteBtn.addEventListener("click", () => deleteTask(task.id, deleteBtn));
+
+        deleteBtn.addEventListener("click", () => {
+            deleteTask(task.id, deleteBtn);
+        });
 
         li.appendChild(span);
         li.appendChild(deleteBtn);
@@ -54,9 +60,6 @@ function displayTasks(tasks) {
         taskList.appendChild(li);
     });
 }
-
-
-
 
 
 // Update task status
@@ -68,7 +71,7 @@ async function updateTask(id, completed) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                completed: completed === 1 ? 0 : 1
+                completed: !completed
             })
         });
 
@@ -76,7 +79,7 @@ async function updateTask(id, completed) {
             throw new Error("Failed to update task");
         }
 
-        getTasks();
+        await getTasks();
 
     } catch (error) {
         console.log("Error updating task:", error);
@@ -84,18 +87,18 @@ async function updateTask(id, completed) {
 }
 
 
-
-
-
+// Delete task
 async function deleteTask(id, deleteBtn) {
-    const confirmDelete = confirm("Are you sure you want to delete this task?");
+    const confirmDelete = confirm(
+        "Are you sure you want to delete this task?"
+    );
 
     if (!confirmDelete) {
         return;
     }
 
     deleteBtn.disabled = true;
-    deleteBtn.textContent = "Deleting..";
+    deleteBtn.textContent = "Deleting...";
 
     try {
         const response = await fetch(`${API_URL}/${id}`, {
@@ -113,6 +116,7 @@ async function deleteTask(id, deleteBtn) {
 
     } catch (error) {
         console.log("Error deleting task:", error);
+
     } finally {
         deleteBtn.disabled = false;
         deleteBtn.textContent = "Delete";
@@ -120,12 +124,7 @@ async function deleteTask(id, deleteBtn) {
 }
 
 
-
-
-
-
 // Add new task
-
 async function addTask() {
     const title = taskInput.value.trim();
 
@@ -134,13 +133,13 @@ async function addTask() {
         return;
     }
 
-    if (title.length > 38) {
-        alert("Task title cannot exceed 38 characters.");
+    if (title.length >= 40) {
+        alert("Task title cannot exceed 40 characters.");
         return;
     }
 
     addBtn.disabled = true;
-    addBtn.textContent = "Adding..";
+    addBtn.textContent = "Adding...";
 
     try {
         const response = await fetch(API_URL, {
@@ -159,10 +158,12 @@ async function addTask() {
         }
 
         taskInput.value = "";
+
         await getTasks();
 
     } catch (error) {
         console.log("Error adding task:", error);
+
     } finally {
         addBtn.disabled = false;
         addBtn.textContent = "Add";
@@ -172,7 +173,6 @@ async function addTask() {
 
 // Add button click event
 addBtn.addEventListener("click", addTask);
-
 
 
 // Load tasks when page opens
