@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:3000/api/tasks";
+const API_URL = "https://your-backend-url.onrender.com/api/tasks";
 
 const taskInput = document.getElementById("taskInput");
 const addBtn = document.getElementById("addBtn");
