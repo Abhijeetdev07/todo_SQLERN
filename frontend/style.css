@@ -1,0 +1,164 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: white;
+    width: 500px;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #333;
+}
+
+.todo-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    outline: none;
+}
+
+button {
+    width: 80px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    background: #ff2200;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#addBtn {
+    background-color: #309601;
+    width: 80px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button:hover {
+    background: #e32817;
+}
+
+#taskList {
+    list-style: none;
+    max-height: 250px;
+    overflow-y: auto;
+
+    /* Hide scrollbar */
+    scrollbar-width: auto;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* Internet Explorer */
+}
+
+#taskList li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+
+
+/* Only task list will scroll */
+#taskList {
+    max-height: 250px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+#taskList li {
+    padding: 12px 0 12px 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+
+/* Chrome, Edge, Safari */
+#taskList::-webkit-scrollbar {
+    display: none;
+}
+
+
+@media (max-width: 450px) {
+
+    h1 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 24px;
+        color: #333;
+    }
+
+    .container {
+        background: white;
+        width: 100%;
+        padding: 16px;
+        margin: 16px;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .todo-input {
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    input {
+        padding: 10px;
+        border-radius: 5px;
+    }
+
+    button {
+        padding: 8px 14px;
+        background: #ff2200;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        width: 70px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #addBtn {
+    padding: 8px 14px;
+    width: 70px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+}
